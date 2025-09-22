@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  video-summarizer:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: video-summarizer-app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+    volumes:
+      # Mount for persistent downloads and frames (optional)
+      - ./downloads:/app/downloads
+      - ./video_frames:/app/video_frames
+      # Mount for logs (optional)
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    # Resource limits (adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+        reservations:
+          memory: 2G
+
+  # Optional: Add a reverse proxy for production
+  nginx:
+    image: nginx:alpine
+    container_name: video-summarizer-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - video-summarizer
+    restart: unless-stopped
+    profiles:
+      - production
+
+# Optional: Add volume for model caching across container restarts
+volumes:
+  model_cache:
+    driver: local

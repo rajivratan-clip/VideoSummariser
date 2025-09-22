@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-dotenv
+pydantic
+requests
+youtube-transcript-api
+yt-dlp
+moviepy
+opencv-python
+torch
+transformers
+pillow
+pytesseract
+whisper
